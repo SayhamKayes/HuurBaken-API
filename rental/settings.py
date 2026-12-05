@@ -86,14 +86,16 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "rental.wsgi.application"
 
-# Uses Render PostgreSQL when a valid DATABASE_URL (e.g. postgresql://...) is provided;
-# strips accidental surrounding quotes and falls back cleanly to SQLite if unset/invalid.
+# Uses Render/Neon PostgreSQL when a valid DATABASE_URL (e.g. postgresql://...) is provided;
+# Neon PgBouncer poolers require conn_max_age=0, conn_health_checks=True, and disable_server_side_cursors=True.
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip().strip('"').strip("'")
 if DATABASE_URL and "://" in DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
-            conn_max_age=600,
+            conn_max_age=0,
+            conn_health_checks=True,
+            disable_server_side_cursors=True,
             ssl_require=not DEBUG,
         )
     }
@@ -176,5 +178,26 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": "240/minute",
+    },
+}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
     },
 }
