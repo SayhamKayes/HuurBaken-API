@@ -78,9 +78,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "rental.wsgi.application"
 
-# Uses Render PostgreSQL when DATABASE_URL is provided; falls back to SQLite locally
-DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
-if DATABASE_URL:
+# Uses Render PostgreSQL when a valid DATABASE_URL (e.g. postgresql://...) is provided;
+# strips accidental surrounding quotes and falls back cleanly to SQLite if unset/invalid.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip().strip('"').strip("'")
+if DATABASE_URL and "://" in DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
