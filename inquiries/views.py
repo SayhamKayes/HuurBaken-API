@@ -1,4 +1,4 @@
-from rest_framework import status
+from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .serializers import CallbackRequestSerializer, PropertyInquirySerializer
@@ -6,6 +6,9 @@ from .serializers import CallbackRequestSerializer, PropertyInquirySerializer
 
 class PropertyInquiryCreateView(APIView):
     """Accept a property owner's valuation & contact details."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
 
     def post(self, request):
         serializer = PropertyInquirySerializer(data=request.data)
@@ -37,6 +40,9 @@ class PropertyInquiryCreateView(APIView):
 
 class CallbackRequestCreateView(APIView):
     """Accept a quick callback request from a property owner."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
 
     def post(self, request):
         serializer = CallbackRequestSerializer(data=request.data)
